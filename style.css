@@ -1,0 +1,406 @@
+:root {
+  --bg: #fff6f6;
+  --fg: #1e0f10;
+  --muted: #6f3b3e;
+  --card: #ffe9ea;
+  --accent: #e91c24;
+  --ok: #00d100;
+  --border: #f2c6c8;
+  --wire: #b26a6e;
+  --grid1: rgba(0, 0, 0, 0.03);
+  --grid2: rgba(0, 0, 0, 0.06);
+}
+.dark {
+  --bg: #0b0d10;
+  --fg: #eaeef2;
+  --muted: #9aa4af;
+  --card: #141922;
+  --accent: #e91c24;
+  --ok: #38d39f;
+  --border: #1f2833;
+  --wire: #7ea2c7;
+  --grid1: rgba(255, 255, 255, 0.02);
+  --grid2: rgba(255, 255, 255, 0.03);
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 14px/1.4 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu;
+}
+.wrap {
+  padding: 16px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+h1 {
+  font-size: 18px;
+  margin: 0 0 12px;
+  font-weight: 600;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.fileline {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.fileline .dropzone {
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  padding: 8px 12px;
+  color: var(--muted);
+}
+.fileline .dropzone.drag {
+  border-color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 10%, transparent);
+  color: var(--fg);
+}
+.fileinfo {
+  color: var(--muted);
+}
+
+.toolbar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-self: end;
+  max-width: 100%;
+}
+
+/* .btn{border: 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--fg);
+  cursor: pointer;}
+.btn:hover{ outline: 1px solid var(--accent);}
+.btn-primary{background:var(--btn-primary,#3b82f6);border-color:transparent;color:#fff}
+.btn-secondary{background:var(--btn-secondary,#e5e7eb)}
+.btn-outline{background:transparent;border-color:var(--btn-border,#ccc)}
+.btn-sm{padding:.35rem .6rem;font-size:.9rem;border-radius:.4rem} */
+
+#modeTime.active, #modeEvent.active { outline:1px solid var(--accent); }
+.stage { cursor: grab; }
+.stage:active { cursor: grabbing; }
+/* Empty-state overlay */
+.empty-drop {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed #c7c7c7;
+  border-radius: 12px;
+  user-select: none;
+}
+.empty-drop.drag {
+  border-color: #3b82f6;
+  background: rgba(59, 130, 246, 0.06);
+}
+.empty-drop-inner {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.empty-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+.empty-sub {
+  opacity: 0.75;
+}
+.empty-hint {
+  opacity: 0.5;
+  font-size: 0.9rem;
+}
+
+button {
+  border: 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--fg);
+  cursor: pointer;
+}
+button:hover {
+  outline: 1px solid var(--accent);
+}
+input[type="range"] {
+  inline-size: clamp(180px, 32vw, 420px);
+}
+.time-ind {
+  color: var(--muted);
+  min-width: max(200px, 18ch);
+}
+.goto-wrap {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+.goto-wrap input {
+  width: 110px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--fg);
+}
+
+@media (max-width: 1100px) {
+  .toolbar {
+    grid-template-columns: 1fr;
+  }
+  .right {
+    justify-self: start;
+  }
+}
+
+.stage {
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--bg) 95%, black 5%),
+    var(--bg)
+  );
+  position: relative;
+  height: 680px;
+  overflow: hidden;
+}
+.stage-inner {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+}
+.grid {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: radial-gradient(
+      ellipse at center,
+      var(--grid1) 0,
+      rgba(0, 0, 0, 0) 65%
+    ),
+    linear-gradient(transparent 23px, var(--grid2) 24px),
+    linear-gradient(90deg, transparent 23px, var(--grid2) 24px);
+  background-size: 100% 100%, 24px 24px, 24px 24px;
+  pointer-events: none;
+}
+svg.wires {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+.node {
+  position: absolute;
+  width: 260px;
+  min-height: 160px;
+  background: var(--card);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 0 color-mix(in oklab, white 5%, transparent) inset,
+    0 10px 30px rgba(0, 0, 0, 0.15);
+  z-index: 2;
+}
+.hdr {
+  padding: 8px 10px;
+  cursor: grab;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+.title {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.badge {
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--bg) 40%, black 0%);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  text-align: center;
+  min-width: 64px;
+}
+.content {
+  padding: 10px 12px;
+  max-height: 120px;
+  overflow: auto;
+}
+.highlight {
+  outline: 4px solid var(--accent);
+  box-shadow: 0 0 0 10px color-mix(in oklab, var(--accent) 20%, transparent);
+}
+.outputNode {
+  outline: 4px solid var(--ok);
+}
+.ports {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.port {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--bg) 30%, var(--card));
+  border: 2px solid var(--wire);
+  position: absolute;
+  pointer-events: auto;
+}
+.port.pending {
+  box-shadow: 0 0 0 6px color-mix(in oklab, var(--accent) 20%, transparent);
+  border-color: var(--accent);
+}
+.port-label {
+  position: absolute;
+  font-size: 12px;
+  font-weight: bold;
+  color: var(--fg);
+  transform: translateY(-100%);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.in .port-label {
+  left: 12px;
+  transform: translateX(100%) translateY(-100%);
+}
+.out .port-label {
+  right: 12px;
+  transform: translateX(-100%) translateY(-100%);
+}
+.resizer {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  right: 6px;
+  bottom: 6px;
+  border-radius: 3px;
+  background: var(--border);
+  cursor: se-resize;
+}
+table.kv {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono";
+  font-size: 12px;
+}
+table.kv td {
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+table.kv tr:last-child td {
+  border-bottom: 0;
+}
+table.kv td.k {
+  color: color-mix(in oklab, var(--accent) 55%, var(--fg) 45%);
+  width: 45%;
+  word-break: break-word;
+}
+table.kv td.v {
+  color: var(--fg);
+}
+.wire {
+  stroke: var(--wire);
+  stroke-width: 2.5;
+  fill: none;
+}
+.wire.active {
+  stroke: var(--ok);
+  stroke-width: 3.5;
+  filter: drop-shadow(0 0 4px color-mix(in oklab, var(--ok) 60%, transparent));
+}
+.legend {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 8px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 99px;
+  display: inline-block;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.dot.t {
+  background: var(--accent);
+}
+.dot.o {
+  background: var(--ok);
+}
+.modal {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 50;
+}
+.modal .box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  min-width: 420px;
+  color: var(--fg);
+}
+.rows {
+  max-height: 260px;
+  overflow: auto;
+  margin: 10px 0;
+}
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.row input {
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--fg);
+}
+.row .kind {
+  font-size: 12px;
+  color: var(--muted);
+}

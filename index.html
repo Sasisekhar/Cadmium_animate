@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CADMIUM Interactive Viewer (v5.2)</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>
+        CADMIUM Interactive Simulation Viewer
+        <span class="fileinfo" id="fileInfo"></span>
+      </h1>
+
+      <div class="fileline">
+        <input
+          type="file"
+          id="file"
+          accept=".csv,text/csv"
+          style="display: none"
+        />
+        <button type="button" onclick="document.getElementById('file').click()">
+          Open CSV
+        </button>
+
+        <button id="theme">Light/Dark</button>
+        <div class="spacer"></div>
+      </div>
+
+      <div class="toolbar">
+        <div class="left">
+          <input id="slider" type="range" min="0" max="0" value="0" />
+          <span class="time-ind" id="timeLabel">t = <b>—</b> (0/0)</span>
+          <div class="goto-wrap">
+            <label for="goto">Go to:</label>
+            <input id="goto" type="number" step="any" placeholder="0.9" />
+            <button id="gotoBtn">Go</button>
+          </div>
+          <div class="goto-wrap">
+            <label>Zoom</label>
+            <button id="zoomOut">-</button>
+            <button id="zoomReset">100%</button>
+            <button id="zoomIn">+</button>
+          </div>
+        </div>
+        <div class="right">
+          <button id="play">Play</button>
+          <button id="pause">Pause</button>
+          <button id="prev">Prev</button>
+          <button id="next">Next</button>
+          <button id="modeTime">Time</button>
+          <button id="modeEvent">Event</button>
+          <label style="display: flex; gap: 6px; align-items: center">
+            <span>Speed</span>
+            <input
+              id="speed"
+              type="range"
+              min="0.25"
+              max="3"
+              step="0.25"
+              value="1"
+            />
+          </label>
+          <button id="modeConnect">Connect: OFF</button>
+          <button id="clearLinks">Clear Links</button>
+        </div>
+      </div>
+
+      <div class="stage" id="stage">
+        <div class="stage-inner" id="inner">
+          <div class="grid"></div>
+
+          <div id="dz" class="empty-drop" aria-live="polite">
+            <div class="empty-drop-inner">
+              <div class="empty-title">Drop CSV here</div>
+              <div class="empty-sub">semicolon-delimited (.csv)</div>
+              <div class="empty-actions">
+                <!-- Hidden file input -->
+                <input
+                  type="file"
+                  id="file"
+                  accept=".csv,text/csv"
+                  style="display: none"
+                />
+                <!-- Real button that looks clickable -->
+                <button
+                  type="button"
+                  onclick="document.getElementById('file').click()"
+                >
+                  Browse…
+                </button>
+              </div>
+              <div class="empty-hint">or drag a file into this area</div>
+            </div>
+          </div>
+
+          <svg class="wires" id="wires">
+            <defs>
+              <marker
+                id="arrow"
+                viewBox="0 0 10 10"
+                refX="10"
+                refY="5"
+                markerWidth="6"
+                markerHeight="6"
+                orient="auto-start-reverse"
+              >
+                <path d="M 0 0 L 10 5 L 0 10 z"></path>
+              </marker>
+            </defs>
+          </svg>
+        </div>
+      </div>
+
+      <div class="legend" style="margin-top: 10px">
+        <span><span class="dot t"></span>Transition</span>
+        <span><span class="dot o"></span>Output</span>
+        <span class="mode" id="modeText">
+          Click "Connect" to link nodes: click OUT (right) → IN (left)
+        </span>
+      </div>
+    </div>
+
+    <!-- Port Editor Modal -->
+    <div class="modal" id="modal">
+      <div class="box">
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+          "
+        >
+          <strong>Edit Ports</strong><button id="closeModal">Close</button>
+        </div>
+        <div class="rows" id="portRows"></div>
+        <div style="display: flex; gap: 8px; justify-content: flex-end">
+          <button id="addIn">+ In</button>
+          <button id="addOut">+ Out</button>
+          <button id="savePorts">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="index.js"></script>
+  </body>
+</html>
