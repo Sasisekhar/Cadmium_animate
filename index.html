@@ -14,14 +14,31 @@
       </h1>
 
       <div class="fileline">
+        <!-- CSV input -->
         <input
           type="file"
           id="file"
           accept=".csv,text/csv"
           style="display: none"
         />
+
+        <!-- Hierarchy JSON input -->
+        <input
+          type="file"
+          id="hierarchyFile"
+          accept=".json,application/json"
+          style="display: none"
+        />
+
         <button type="button" onclick="document.getElementById('file').click()">
           Open CSV
+        </button>
+
+        <button
+          type="button"
+          onclick="document.getElementById('hierarchyFile').click()"
+        >
+          Open Hierarchy JSON
         </button>
 
         <button id="theme">Light/Dark</button>
@@ -51,6 +68,7 @@
           <button id="next">Next</button>
           <button id="modeTime">Time</button>
           <button id="modeEvent">Event</button>
+
           <label style="display: flex; gap: 6px; align-items: center">
             <span>Speed</span>
             <input
@@ -62,8 +80,12 @@
               value="1"
             />
           </label>
+
           <button id="modeConnect">Connect: OFF</button>
           <button id="clearLinks">Clear Links</button>
+
+          <!-- NEW -->
+          <button id="toggleHierarchy">Hierarchy: OFF</button>
         </div>
       </div>
 
@@ -76,14 +98,6 @@
               <div class="empty-title">Drop CSV here</div>
               <div class="empty-sub">semicolon-delimited (.csv)</div>
               <div class="empty-actions">
-                <!-- Hidden file input -->
-                <input
-                  type="file"
-                  id="file"
-                  accept=".csv,text/csv"
-                  style="display: none"
-                />
-                <!-- Real button that looks clickable -->
                 <button
                   type="button"
                   onclick="document.getElementById('file').click()"

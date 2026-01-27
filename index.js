@@ -10,6 +10,8 @@ let panX = 0, panY = 0, isPanning = false, panSX = 0, panSY = 0, panStartX = 0, 
 
 const els = {
   file: document.getElementById("file"),
+  hierarchyFile: document.getElementById("hierarchyFile"),
+  toggleHierarchy: document.getElementById("toggleHierarchy"),
   dz: document.getElementById("dz"),
   newCsv: document.getElementById("newCsv"),
   theme: document.getElementById("theme"),
@@ -37,9 +39,133 @@ const els = {
   addOut: document.getElementById("addOut"),
   savePorts: document.getElementById("savePorts"),
   closeModal: document.getElementById("closeModal"),
-  modeTime: document.getElementById('modeTime'),
-modeEvent: document.getElementById('modeEvent')
+  modeTime: document.getElementById("modeTime"),
+  modeEvent: document.getElementById("modeEvent"),
 };
+
+
+// ===== Hierarchy state =====
+let hierarchyData = null;
+let hierarchyEnabled = false;
+
+// Maps leafName -> full.path.in.tree
+const leafToFullPath = new Map();
+
+// Maps full.path.in.tree -> DOM node
+const pathToDomNode = new Map();
+
+// ===== Hierarchy JSON handling =====
+els.hierarchyFile.addEventListener("change", async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  try {
+    hierarchyData = JSON.parse(await f.text());
+    alert("Hierarchy JSON loaded.");
+  } catch (err) {
+    alert("Invalid hierarchy JSON");
+    console.error(err);
+  }
+});
+
+els.toggleHierarchy.onclick = () => {
+  hierarchyEnabled = !hierarchyEnabled;
+  els.toggleHierarchy.textContent = "Hierarchy: " + (hierarchyEnabled ? "ON" : "OFF");
+  rebuildScene();
+};
+
+function rebuildScene() {
+  if (!DATA) return;
+
+  if (hierarchyEnabled && hierarchyData) {
+    buildNodesFromHierarchy(hierarchyData);
+  } else {
+    buildNodes(DATA.models);
+  }
+
+  setMode(playMode);
+  render(0);
+}
+
+function indexHierarchy(node, parentPath) {
+  const fullPath = parentPath ? parentPath + "." + node.id : node.id;
+
+  if (node.type === "atomic") {
+    // Map leaf name -> full path
+    leafToFullPath.set(node.id, fullPath);
+  }
+
+  if (node.children) {
+    for (const ch of node.children) {
+      indexHierarchy(ch, fullPath);
+    }
+  }
+}
+
+function buildNodesFromHierarchy(tree) {
+  resetUI();
+  els.dz.style.display = "none";
+
+  leafToFullPath.clear();
+  pathToDomNode.clear();
+
+  // Build index first
+  indexHierarchy(tree, "");
+
+  // Recursively build DOM
+  const rootX = 40, rootY = 80;
+  buildTreeRec(tree, "", rootX, rootY);
+}
+
+function buildTreeRec(node, parentPath, x, y) {
+  const fullPath = parentPath ? parentPath + "." + node.id : node.id;
+
+  // Create visual node
+  const nodeKey = fullPath;   // unique key
+  createNode(nodeKey, x, y);
+  const obj = nodes.get(nodeKey);
+
+  // But display only short name:
+  obj.el.querySelector(".title").textContent = node.id;
+  const el = obj.el;
+
+  el.dataset.fullPath = fullPath;
+  pathToDomNode.set(fullPath, el);
+
+  if (node.type === "coupled") {
+    el.classList.add("coupled");
+
+    // Add collapse button
+    const hdr = el.querySelector(".hdr");
+    const btn = document.createElement("button");
+    btn.textContent = "−";
+    btn.onclick = () => {
+      el.classList.toggle("collapsed");
+      btn.textContent = el.classList.contains("collapsed") ? "+" : "−";
+    };
+    hdr.appendChild(btn);
+  }
+
+  // Simple grid layout of children
+  if (node.children && node.children.length) {
+    const baseX = x + 40;
+    const baseY = y + 120;
+    let col = 0, row = 0;
+
+    for (const ch of node.children) {
+      const cx = baseX + col * 280;
+      const cy = baseY + row * 200;
+
+      buildTreeRec(ch, fullPath, cx, cy);
+
+      col++;
+      if (col >= 3) {
+        col = 0;
+        row++;
+      }
+    }
+  }
+}
+
 
 // ===== Nodes / Ports / Links =====
 const nodes = new Map();
@@ -509,12 +635,16 @@ function renderTime(i){
 
   const events = DATA.timeline[t] || [];
   events.forEach(e=>{
-    const node = nodes.get(e.model_name); if(!node) return;
-    const isOut = e.port && e.port.trim() !== '';
-    node.el.classList.add('highlight'); if(isOut) node.el.classList.add('outputNode');
-    node.el.querySelector('.badge').textContent = isOut ? `output: ${e.port}` : 'transition';
-    node.el.querySelector('.content').innerHTML = isOut ? outputHTML(e.data, e.port) : stateHTML(e.data);
-    if(isOut) links.filter(l=>l.from===e.model_name).forEach(l=>l.path.classList.add('active'));
+    if (hierarchyEnabled && hierarchyData) {
+      highlightHierarchyByLeaf(e.model_name);
+    } else {
+      const node = nodes.get(e.model_name); if(!node) return;
+      const isOut = e.port && e.port.trim() !== '';
+      node.el.classList.add('highlight'); if(isOut) node.el.classList.add('outputNode');
+      node.el.querySelector('.badge').textContent = isOut ? `output: ${e.port}` : 'transition';
+      node.el.querySelector('.content').innerHTML = isOut ? outputHTML(e.data, e.port) : stateHTML(e.data);
+      if(isOut) links.filter(l=>l.from===e.model_name).forEach(l=>l.path.classList.add('active'));
+    }
   });
 }
 
@@ -531,13 +661,17 @@ function renderEvent(i){
   });
   clearWireHighlights();
 
-  const node = nodes.get(e.model_name);
-  if(!node) return;
-  const isOut = e.port_name && e.port_name.trim() !== '';
-  node.el.classList.add('highlight'); if(isOut) node.el.classList.add('outputNode');
-  node.el.querySelector('.badge').textContent = isOut ? `output: ${e.port_name}` : 'transition';
-  node.el.querySelector('.content').innerHTML = isOut ? outputHTML(e.data, e.port_name) : stateHTML(e.data);
-  if(isOut) links.filter(l=>l.from===e.model_name).forEach(l=>l.path.classList.add('active'));
+  if (hierarchyEnabled && hierarchyData) {
+    highlightHierarchyByLeaf(e.model_name);
+  } else {
+    const node = nodes.get(e.model_name);
+    if(!node) return;
+    const isOut = e.port_name && e.port_name.trim() !== '';
+    node.el.classList.add('highlight'); if(isOut) node.el.classList.add('outputNode');
+    node.el.querySelector('.badge').textContent = isOut ? `output: ${e.port_name}` : 'transition';
+    node.el.querySelector('.content').innerHTML = isOut ? outputHTML(e.data, e.port_name) : stateHTML(e.data);
+    if(isOut) links.filter(l=>l.from===e.model_name).forEach(l=>l.path.classList.add('active'));
+  }
 }
 
 function render(i){
@@ -734,11 +868,10 @@ els.theme.onclick = () => {
 // CSV Handling
 function handleRows(rows, filename){
   DATA = toDataset(rows);
-  buildNodes(DATA.models);
-  setMode(playMode); // respects current selection
-  render(0);
+  rebuildScene();
   els.fileInfo.textContent = filename ? `• ${filename}` : '';
 }
+
 
 els.file.addEventListener("change", async (e) => {
   const f = e.target.files[0];
@@ -801,4 +934,23 @@ time;model_id;model_name;port_name;data
       resetUI();
     }
   };
+}
+
+function highlightHierarchyByLeaf(leafName) {
+  // Clear old
+  document.querySelectorAll(".highlight, .outputNode").forEach(n => {
+    n.classList.remove("highlight", "outputNode");
+  });
+
+  const fullPath = leafToFullPath.get(leafName);
+  if (!fullPath) return;
+
+  let p = fullPath;
+  while (true) {
+    const el = pathToDomNode.get(p);
+    if (el) el.classList.add("highlight");
+
+    if (!p.includes(".")) break;
+    p = p.slice(0, p.lastIndexOf("."));
+  }
 }
